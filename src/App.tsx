@@ -6,6 +6,7 @@ import {
   Calendar,
   Download,
   ExternalLink,
+  FileText,
   Linkedin,
   Mail,
   MapPin,
@@ -566,6 +567,20 @@ const Navbar: React.FC = () => {
 
 /* Hero Section */
 const HeroSection: React.FC = () => {
+  const [showResumeModal, setShowResumeModal] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowResumeModal(false);
+      }
+    };
+    if (showResumeModal) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showResumeModal]);
+
   return (
     <section id="hero-section" className="relative pt-20 pb-16 md:pt-32 md:pb-24 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -599,17 +614,73 @@ const HeroSection: React.FC = () => {
             id="download-resume-hero-btn"
             href={CONTACT_INFO.resume}
             download="Kaushal_Prasad_Resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
             className="w-full sm:w-auto px-10 py-4 bg-black text-white rounded-full font-bold flex items-center justify-center hover:bg-gray-800 transition-all shadow-xl active:scale-95 group cursor-pointer"
           >
             Download Resume
             <Download className="ml-2 w-5 h-5 group-hover:translate-y-0.5 transition-transform" />
           </a>
+          <button
+            type="button"
+            id="view-resume-hero-btn"
+            onClick={() => setShowResumeModal(true)}
+            className="w-full sm:w-auto px-8 py-4 bg-white text-gray-900 border border-gray-200 rounded-full font-bold flex items-center justify-center hover:border-black hover:bg-gray-50 transition-all shadow-sm active:scale-95 cursor-pointer"
+          >
+            <FileText className="mr-2 w-5 h-5" />
+            View CV
+          </button>
         </div>
       </div>
 
       <div className="absolute top-0 -z-10 left-1/2 -translate-x-1/2 w-full max-w-6xl h-64 bg-blue-100/30 blur-[120px] rounded-full animate-fade-slow" />
+
+      {showResumeModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="resume-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setShowResumeModal(false)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-4xl w-full h-[88vh] flex flex-col p-5 sm:p-6 shadow-2xl border border-gray-100 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+              <div>
+                <h3 id="resume-modal-title" className="text-lg font-black text-gray-900">
+                  Kaushal Prasad — Resume
+                </h3>
+                <p className="text-xs text-gray-500">Product Manager · AI, SaaS &amp; HealthTech</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={CONTACT_INFO.resume}
+                  download="Kaushal_Prasad_Resume.pdf"
+                  className="inline-flex items-center px-4 py-2 bg-black text-white text-xs font-bold rounded-full hover:bg-gray-800 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5 mr-1.5" />
+                  Download PDF
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setShowResumeModal(false)}
+                  className="p-2 text-gray-400 hover:text-black hover:bg-gray-100 rounded-full transition-colors"
+                  aria-label="Close resume preview"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 mt-4 rounded-2xl overflow-hidden border border-gray-200 bg-gray-50">
+              <iframe
+                src={CONTACT_INFO.resume}
+                title="Kaushal Prasad Resume PDF"
+                className="w-full h-full"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

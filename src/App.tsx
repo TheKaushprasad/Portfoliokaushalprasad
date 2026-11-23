@@ -191,6 +191,18 @@ const INTERNSHIPS: ExperienceItem[] = [
 
 const PROJECTS: Project[] = [
   {
+    title: "PM Assignment Solver",
+    link: "https://www.thenoobpm.com/tools/assignment-solver",
+    description: "A tool on thenoobpm.com that helps aspiring PMs work through take-home assignments from companies.",
+    impact: [
+      "Brief analysis: Reads pasted assignment briefs to work out what's actually being asked.",
+      "Research step: Uses Google search to find real sources and data for your answer.",
+      "Strategy step: Picks the approach & structure (problem, users, options, and metrics).",
+      "Write, critique & export: Drafts the full answer, flags weak spots, and exports to Markdown, PDF, or clipboard.",
+    ],
+    tags: ["AI Agents", "EdTech", "GenAI", "Product Strategy", "SaaS"],
+  },
+  {
     title: "HappySmile — AI-Powered Dental Booking & Voice Callback",
     link: "https://thehappysmile.netlify.app/",
     description: "Built an end-to-end booking system for a 12-clinic dental chain to fix a slow 4–6 hour callback gap that capped conversions at 30%.",

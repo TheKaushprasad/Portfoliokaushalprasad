@@ -565,6 +565,263 @@ const Navbar: React.FC = () => {
   );
 };
 
+/* Animated Waving Character (Man with Beard & Specs waving "HI") */
+const WavingAvatar: React.FC = () => {
+  return (
+    <div
+      id="hero-waving-avatar"
+      className="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-[360px] lg:h-[360px] flex items-center justify-center select-none animate-reveal"
+      style={{ animationDelay: '0.2s' }}
+      aria-label="Animated illustration of Kaushal with beard and glasses waving HI"
+    >
+      {/* Speech Bubble "HI" */}
+      <div className="absolute top-3 right-3 sm:top-4 sm:right-5 z-20 animate-hi-bubble">
+        <div className="relative px-4 py-2 bg-black text-white rounded-2xl shadow-xl border border-gray-800">
+          <span className="text-base sm:text-lg font-black tracking-wider">HI!</span>
+          <span
+            className="absolute -bottom-1.5 left-4 w-3.5 h-3.5 bg-black border-r border-b border-gray-800 rotate-45"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+
+      {/* Animated SVG Character */}
+      <svg
+        viewBox="0 0 360 360"
+        className="w-full h-full drop-shadow-sm animate-float-gentle"
+        role="img"
+        aria-label="Man with beard and glasses waving hi"
+      >
+        <defs>
+          <clipPath id="avatar-circle-clip">
+            <circle cx="170" cy="188" r="134" />
+          </clipPath>
+          <linearGradient id="avatar-bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#F9FAFB" />
+            <stop offset="100%" stopColor="#EEF2F7" />
+          </linearGradient>
+        </defs>
+
+        {/* Soft circular backdrop & subtle dashed orbit */}
+        <circle cx="170" cy="188" r="144" fill="none" stroke="#E5E7EB" strokeWidth="1.5" strokeDasharray="6 6" />
+        <circle cx="170" cy="188" r="134" fill="url(#avatar-bg-grad)" stroke="#E5E7EB" strokeWidth="2" />
+
+        {/* Subtle tech accent dots */}
+        <circle cx="62" cy="128" r="4" fill="#D1D5DB" />
+        <circle cx="288" cy="245" r="5" fill="#D1D5DB" />
+        <circle cx="80" cy="260" r="3" fill="#9CA3AF" />
+
+        {/* Character body clipped neatly inside backdrop bottom, with waving arm free */}
+        <g clipPath="url(#avatar-circle-clip)">
+          {/* Left relaxed arm */}
+          <path
+            d="M 114 242 C 98 258, 92 292, 95 332"
+            fill="none"
+            stroke="#18181B"
+            strokeWidth="28"
+            strokeLinecap="round"
+          />
+
+          {/* Torso / Smart-casual dark sweater */}
+          <path
+            d="M 102 332 C 104 260, 118 232, 160 232 C 202 232, 216 260, 218 332 Z"
+            fill="#18181B"
+          />
+
+          {/* White tee collar peek */}
+          <path
+            d="M 138 232 Q 160 250 182 232 L 176 226 Q 160 240 144 226 Z"
+            fill="#FFFFFF"
+          />
+
+          {/* Neck */}
+          <rect x="145" y="196" width="30" height="36" rx="12" fill="#E6AE82" />
+          <path d="M 145 202 Q 160 215 175 202 L 175 212 Q 160 222 145 212 Z" fill="#CF9365" />
+        </g>
+
+        {/* Waving Right Arm (pivots from shoulder at 208, 244) */}
+        <g transform="translate(208, 244)">
+          <g className="animate-wave-arm">
+            {/* Upper arm sleeve */}
+            <path
+              d="M 0 0 L 42 -24"
+              fill="none"
+              stroke="#18181B"
+              strokeWidth="26"
+              strokeLinecap="round"
+            />
+            {/* Forearm */}
+            <path
+              d="M 42 -24 L 62 -76"
+              fill="none"
+              stroke="#E6AE82"
+              strokeWidth="20"
+              strokeLinecap="round"
+            />
+            {/* Sleeve cuff accent */}
+            <path
+              d="M 32 -18 L 46 -26"
+              fill="none"
+              stroke="#27272A"
+              strokeWidth="27"
+              strokeLinecap="round"
+            />
+
+            {/* Waving Open Hand */}
+            <g transform="translate(64, -84) rotate(12)">
+              {/* Fingers */}
+              <rect x="-13" y="-24" width="6" height="18" rx="3" fill="#E6AE82" />
+              <rect x="-5" y="-28" width="6" height="22" rx="3" fill="#E6AE82" />
+              <rect x="3" y="-26" width="6" height="20" rx="3" fill="#E6AE82" />
+              <rect x="11" y="-21" width="5.5" height="16" rx="2.75" fill="#E6AE82" />
+              {/* Thumb */}
+              <rect
+                x="-19"
+                y="-11"
+                width="6"
+                height="14"
+                rx="3"
+                transform="rotate(-38 -16 -4)"
+                fill="#E6AE82"
+              />
+              {/* Palm */}
+              <rect x="-14" y="-12" width="30" height="23" rx="11" fill="#E6AE82" />
+              {/* Subtle palm crease */}
+              <path
+                d="M -6 -2 Q 2 2 8 -3"
+                fill="none"
+                stroke="#CF9365"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </g>
+
+            {/* Motion lines for the wave */}
+            <path
+              d="M 92 -98 Q 100 -86 95 -72"
+              fill="none"
+              stroke="#9CA3AF"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 101 -94 Q 108 -84 104 -74"
+              fill="none"
+              stroke="#D1D5DB"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </g>
+        </g>
+
+        {/* Ears */}
+        <ellipse cx="115" cy="152" rx="8" ry="12" fill="#DDA174" />
+        <ellipse cx="205" cy="152" rx="8" ry="12" fill="#DDA174" />
+
+        {/* Head / Face */}
+        <rect x="116" y="96" width="88" height="108" rx="44" fill="#E6AE82" />
+
+        {/* Modern Styled Hair */}
+        <path
+          d="M 114 140 C 110 104, 130 82, 162 82 C 192 82, 208 102, 206 140 C 204 124, 198 112, 186 110 C 166 106, 146 116, 128 116 C 120 116, 116 128, 114 140 Z"
+          fill="#111827"
+        />
+        {/* Hair top wave */}
+        <path
+          d="M 126 96 C 142 78, 178 76, 196 95 C 180 88, 154 90, 126 96 Z"
+          fill="#1F2937"
+        />
+
+        {/* Eyebrows */}
+        <path d="M 131 131 Q 141 126 151 130" fill="none" stroke="#111827" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M 169 130 Q 179 126 189 131" fill="none" stroke="#111827" strokeWidth="3.5" strokeLinecap="round" />
+
+        {/* Blinking Eyes */}
+        <g transform="translate(141, 147)">
+          <g className="animate-blink">
+            <circle cx="0" cy="0" r="4.5" fill="#111827" />
+            <circle cx="1.5" cy="-1.5" r="1.5" fill="#FFFFFF" />
+          </g>
+        </g>
+        <g transform="translate(179, 147)">
+          <g className="animate-blink">
+            <circle cx="0" cy="0" r="4.5" fill="#111827" />
+            <circle cx="1.5" cy="-1.5" r="1.5" fill="#FFFFFF" />
+          </g>
+        </g>
+
+        {/* Stylish Glasses / Specs */}
+        <g>
+          {/* Temple arms */}
+          <path d="M 116 142 L 124 145" stroke="#111827" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M 196 145 L 204 142" stroke="#111827" strokeWidth="3.5" strokeLinecap="round" />
+          {/* Left lens */}
+          <rect
+            x="124"
+            y="135"
+            width="33"
+            height="24"
+            rx="7"
+            fill="rgba(255,255,255,0.22)"
+            stroke="#111827"
+            strokeWidth="3.5"
+          />
+          {/* Right lens */}
+          <rect
+            x="163"
+            y="135"
+            width="33"
+            height="24"
+            rx="7"
+            fill="rgba(255,255,255,0.22)"
+            stroke="#111827"
+            strokeWidth="3.5"
+          />
+          {/* Bridge */}
+          <path d="M 157 145 Q 160 142 163 145" fill="none" stroke="#111827" strokeWidth="3.5" strokeLinecap="round" />
+          {/* Lens glint streaks */}
+          <path d="M 130 141 L 136 152" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" opacity="0.65" />
+          <path d="M 169 141 L 175 152" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" opacity="0.65" />
+        </g>
+
+        {/* Nose */}
+        <path
+          d="M 160 148 L 157 161 Q 160 164 164 161"
+          fill="none"
+          stroke="#C88B5E"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {/* Full Neat Beard & Jawline */}
+        <path
+          d="M 116 154 C 116 190, 134 210, 160 210 C 186 210, 204 190, 204 154 C 201 163, 194 170, 184 170 C 176 170, 171 166, 160 166 C 149 166, 144 170, 136 170 C 126 170, 119 163, 116 154 Z"
+          fill="#1F2937"
+        />
+        {/* Mustache */}
+        <path
+          d="M 141 171 Q 160 163 179 171 Q 174 177 160 175 Q 146 177 141 171 Z"
+          fill="#111827"
+        />
+        {/* Warm Friendly Smile */}
+        <path
+          d="M 146 176 Q 160 190 174 176 Z"
+          fill="#FFFFFF"
+        />
+        <path
+          d="M 154 182 Q 160 185 166 182"
+          fill="none"
+          stroke="#EF4444"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          opacity="0.7"
+        />
+      </svg>
+    </div>
+  );
+};
+
 /* Hero Section */
 const HeroSection: React.FC = () => {
   const [showResumeModal, setShowResumeModal] = useState(false);
@@ -582,52 +839,62 @@ const HeroSection: React.FC = () => {
   }, [showResumeModal]);
 
   return (
-    <section id="hero-section" className="relative pt-20 pb-16 md:pt-32 md:pb-24 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-sm font-medium mb-6 animate-fade-slow">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
-          </span>
-          <span>Available for PM / AI PM Roles</span>
-        </div>
+    <section id="hero-section" className="relative pt-16 pb-16 md:pt-24 md:pb-24 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Column: Headline, Subtitle & CTAs */}
+          <div className="lg:col-span-7 text-center lg:text-left">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-sm font-medium mb-6 animate-fade-slow">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
+              </span>
+              <span>Available for PM / AI PM Roles</span>
+            </div>
 
-        <h1
-          className="text-5xl md:text-7xl font-bold tracking-tight text-gray-900 mb-6 leading-tight max-w-4xl mx-auto animate-reveal"
-          style={{ animationDelay: '0.1s' }}
-        >
-          I build <span className="gradient-text">AI-powered products</span> that scale users and revenue.
-        </h1>
+            <h1
+              className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 mb-6 leading-[1.1] animate-reveal"
+              style={{ animationDelay: '0.1s' }}
+            >
+              I build <span className="gradient-text">AI-powered products</span> that scale users and revenue.
+            </h1>
 
-        <p
-          className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed animate-reveal"
-          style={{ animationDelay: '0.2s' }}
-        >
-          Product Manager with hands-on experience across AI, SaaS, and HealthTech. Turning ambiguous problems into shipped products with measurable business impact.
-        </p>
+            <p
+              className="text-lg sm:text-xl text-gray-600 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed animate-reveal"
+              style={{ animationDelay: '0.2s' }}
+            >
+              Product Manager with hands-on experience across AI, SaaS, and HealthTech. Turning ambiguous problems into shipped products with measurable business impact.
+            </p>
 
-        <div
-          className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 animate-reveal"
-          style={{ animationDelay: '0.3s' }}
-        >
-          <a
-            id="download-resume-hero-btn"
-            href={CONTACT_INFO.resume}
-            download="Kaushal_Prasad_Resume.pdf"
-            className="w-full sm:w-auto px-10 py-4 bg-black text-white rounded-full font-bold flex items-center justify-center hover:bg-gray-800 transition-all shadow-xl active:scale-95 group cursor-pointer"
-          >
-            Download Resume
-            <Download className="ml-2 w-5 h-5 group-hover:translate-y-0.5 transition-transform" />
-          </a>
-          <button
-            type="button"
-            id="view-resume-hero-btn"
-            onClick={() => setShowResumeModal(true)}
-            className="w-full sm:w-auto px-8 py-4 bg-white text-gray-900 border border-gray-200 rounded-full font-bold flex items-center justify-center hover:border-black hover:bg-gray-50 transition-all shadow-sm active:scale-95 cursor-pointer"
-          >
-            <FileText className="mr-2 w-5 h-5" />
-            View CV
-          </button>
+            <div
+              className="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-4 animate-reveal"
+              style={{ animationDelay: '0.3s' }}
+            >
+              <a
+                id="download-resume-hero-btn"
+                href={CONTACT_INFO.resume}
+                download="Kaushal_Prasad_Resume.pdf"
+                className="w-full sm:w-auto px-10 py-4 bg-black text-white rounded-full font-bold flex items-center justify-center hover:bg-gray-800 transition-all shadow-xl active:scale-95 group cursor-pointer"
+              >
+                Download Resume
+                <Download className="ml-2 w-5 h-5 group-hover:translate-y-0.5 transition-transform" />
+              </a>
+              <button
+                type="button"
+                id="view-resume-hero-btn"
+                onClick={() => setShowResumeModal(true)}
+                className="w-full sm:w-auto px-8 py-4 bg-white text-gray-900 border border-gray-200 rounded-full font-bold flex items-center justify-center hover:border-black hover:bg-gray-50 transition-all shadow-sm active:scale-95 cursor-pointer"
+              >
+                <FileText className="mr-2 w-5 h-5" />
+                View CV
+              </button>
+            </div>
+          </div>
+
+          {/* Right Column: Animated Bearded Man with Specs waving HI */}
+          <div className="lg:col-span-5 flex justify-center lg:justify-end">
+            <WavingAvatar />
+          </div>
         </div>
       </div>
 

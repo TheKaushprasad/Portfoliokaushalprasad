@@ -71,6 +71,7 @@ interface EducationItem {
 interface Certification {
   name: string;
   issuer: string;
+  image?: string;
 }
 
 interface Testimonial {
@@ -90,7 +91,7 @@ const CONTACT_INFO: ContactInfo = {
   email: "Prasadkaushal3@gmail.com",
   phone: "+91 8093786521",
   linkedin: "https://www.linkedin.com/in/kaushalprasadkaush7/",
-  resume: "https://drive.google.com/file/d/1YOqS-q5v20SrX5p5X767GD7tMqhn_mCk/view?usp=sharing",
+  resume: "/assets/aistudio/KAUSHALPRASAD_PROD_CV_bac44b3a.pdf",
 };
 
 const CORE_COMPETENCIES: Competency[] = [
@@ -188,6 +189,17 @@ const INTERNSHIPS: ExperienceItem[] = [
 ];
 
 const PROJECTS: Project[] = [
+  {
+    title: "HappySmile — AI-Powered Dental Booking & Voice Callback",
+    link: "https://thehappysmile.netlify.app/",
+    description: "Built an end-to-end booking system for a 12-clinic dental chain to fix a slow 4–6 hour callback gap that capped conversions at 30%.",
+    impact: [
+      "Patients self-serve appointments in under two minutes through a multi-step flow (treatment → clinic → slot → confirm) on a mobile-first UI.",
+      "Incomplete bookings trigger an AI voice agent callback within minutes in their own language, collecting intent and handing off to the front desk.",
+      "Fully serverless and resilient — writes bookings, callbacks, and call outcomes straight to Google Sheets with no always-on backend.",
+    ],
+    tags: ["React", "TypeScript", "Tailwind", "Google Apps Script", "Sarvam Voice AI", "Netlify"],
+  },
   {
     title: "Reqroot",
     link: "https://recruitflow-2cvt.vercel.app",
@@ -363,6 +375,11 @@ const EDUCATION: EducationItem[] = [
 ];
 
 const CERTIFICATIONS: Certification[] = [
+  {
+    name: "Fundamentals of Agents",
+    issuer: "Hugging Face",
+    image: "/assets/aistudio/image_b2b8ab2d.webp",
+  },
   { name: "SQL for Data Science", issuer: "IBM" },
   { name: "Python for Data Science", issuer: "IBM" },
   { name: "Master Product Management by Building a Product", issuer: "Udemy/Self-Led" },
@@ -414,6 +431,12 @@ const PM_INSIGHTS: PMInsight[] = [
     tag: "RAG Evaluation Framework",
     description: "A tactical breakdown for evaluating enterprise RAG applications: measuring retrieval precision and recall, context relevance, faithfulness, and answer hallucination prevention.",
     link: "https://www.linkedin.com/posts/kaushalprasadkaush7_productmanagement-ai-rag-activity-7501145772390875136-ein8?utm_source=share&utm_medium=member_desktop&rcm=ACoAACcjST0B1uRjC1RlnTFh2iI-0IVfZ52FWW0",
+  },
+  {
+    title: "Product Manager & Agency–control trade-off",
+    tag: "AI Product Design",
+    description: "Exploring the core UX and product design trade-off in AI products: balancing user agency and explicit human control against autonomous agent execution.",
+    link: "https://lnkd.in/p/g8BVPfcp",
   },
 ];
 
@@ -551,7 +574,7 @@ const HeroSection: React.FC = () => {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
           </span>
-          <span>Available for PM / Senior PM Roles</span>
+          <span>Available for PM / AI PM Roles</span>
         </div>
 
         <h1
@@ -575,6 +598,7 @@ const HeroSection: React.FC = () => {
           <a
             id="download-resume-hero-btn"
             href={CONTACT_INFO.resume}
+            download="Kaushal_Prasad_Resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:w-auto px-10 py-4 bg-black text-white rounded-full font-bold flex items-center justify-center hover:bg-gray-800 transition-all shadow-xl active:scale-95 group cursor-pointer"
@@ -761,6 +785,20 @@ const ExperienceSection: React.FC = () => {
 
 /* Education & Certifications */
 const EducationSection: React.FC = () => {
+  const [selectedCert, setSelectedCert] = useState<Certification | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedCert(null);
+      }
+    };
+    if (selectedCert) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedCert]);
+
   return (
     <section id="education" className="py-24 bg-white scroll-mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -818,16 +856,35 @@ const EducationSection: React.FC = () => {
                   <div
                     key={idx}
                     id={`cert-item-${idx}`}
-                    className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all group"
+                    role={cert.image ? 'button' : undefined}
+                    tabIndex={cert.image ? 0 : undefined}
+                    onClick={() => cert.image && setSelectedCert(cert)}
+                    onKeyDown={(e) => {
+                      if (cert.image && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        setSelectedCert(cert);
+                      }
+                    }}
+                    className={`bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all group ${
+                      cert.image ? 'cursor-pointer hover:border-gray-300' : ''
+                    }`}
                   >
                     <div className="flex justify-between items-start">
                       <div>
                         <h4 className="font-black text-gray-900 text-sm leading-tight mb-1 group-hover:text-black transition-colors">
                           {cert.name}
                         </h4>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.15em]">
-                          {cert.issuer}
-                        </p>
+                        <div className="flex items-center gap-3">
+                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.15em]">
+                            {cert.issuer}
+                          </p>
+                          {cert.image && (
+                            <span className="inline-flex items-center text-[10px] font-bold text-gray-600 group-hover:text-black transition-colors">
+                              View Credential
+                              <ArrowUpRight className="w-3 h-3 ml-0.5" />
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <div className="w-2 h-2 rounded-full bg-green-500/20 group-hover:bg-green-500 transition-colors" />
                     </div>
@@ -842,6 +899,47 @@ const EducationSection: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {selectedCert && selectedCert.image && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cert-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setSelectedCert(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-gray-100 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <h3 id="cert-modal-title" className="text-xl font-black text-gray-900">
+                  {selectedCert.name}
+                </h3>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-0.5">
+                  {selectedCert.issuer}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedCert(null)}
+                className="p-2 text-gray-400 hover:text-black hover:bg-gray-100 rounded-full transition-colors"
+                aria-label="Close certificate preview"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="rounded-2xl overflow-hidden border border-gray-100 bg-gray-50">
+              <img
+                src={selectedCert.image}
+                alt={`${selectedCert.name} certificate from ${selectedCert.issuer}`}
+                className="w-full h-auto object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

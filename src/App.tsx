@@ -517,13 +517,14 @@ const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
+  const navLinks: { name: string; href: string; external?: boolean }[] = [
     { name: "About Me", href: "#about" },
     { name: "Work Experience", href: "#experience" },
     { name: "Education", href: "#education" },
     { name: "My PM Insights", href: "#insights" },
     { name: "Projects", href: "#projects" },
     { name: "Case Studies", href: "#case-studies" },
+    { name: "GitHub", href: "https://github.com/TheKaushprasad", external: true },
   ];
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -534,8 +535,8 @@ const Navbar: React.FC = () => {
       if (el) {
         el.scrollIntoView({ behavior: 'smooth' });
       }
-      setIsOpen(false);
     }
+    setIsOpen(false);
   };
 
   return (
@@ -559,12 +560,14 @@ const Navbar: React.FC = () => {
             </button>
           </div>
           <div className="hidden lg:block">
-            <div className="ml-8 flex items-baseline space-x-6 xl:space-x-8">
+            <div className="ml-6 flex items-baseline space-x-5 xl:space-x-7">
               {navLinks.map((link) => (
                 <a
                   key={link.name}
                   id={`nav-link-${link.name.toLowerCase().replace(/\s+/g, '-')}`}
                   href={link.href}
+                  target={link.external ? "_blank" : undefined}
+                  rel={link.external ? "noopener noreferrer" : undefined}
                   onClick={(e) => handleNavClick(e, link.href)}
                   className="text-sm font-semibold text-gray-600 hover:text-black transition-colors relative group whitespace-nowrap"
                 >
@@ -606,6 +609,8 @@ const Navbar: React.FC = () => {
                 key={link.name}
                 id={`mobile-nav-link-${link.name.toLowerCase().replace(/\s+/g, '-')}`}
                 href={link.href}
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noopener noreferrer" : undefined}
                 onClick={(e) => handleNavClick(e, link.href)}
                 className="block px-3 py-5 text-lg font-bold text-gray-900 border-b border-gray-50 hover:bg-gray-50 transition-colors"
               >

@@ -88,6 +88,15 @@ interface PMInsight {
   link: string;
 }
 
+interface CaseStudy {
+  title: string;
+  tag: string;
+  link: string;
+  description: string;
+  highlights: string[];
+  tags: string[];
+}
+
 const CONTACT_INFO: ContactInfo = {
   email: "Prasadkaushal3@gmail.com",
   phone: "+91 8093786521",
@@ -453,6 +462,48 @@ const PM_INSIGHTS: PMInsight[] = [
   },
 ];
 
+const CASE_STUDIES: CaseStudy[] = [
+  {
+    title: "Outcome Coach: A New Feature Proposal for ChatGPT",
+    tag: "AI Product Strategy",
+    link: "https://drive.google.com/file/d/1kNJHFNbG8naxwpBdQfpIMt3fJB_NaIPA/view?usp=sharing",
+    description:
+      "Product case study. The question was: \"What would you build next for ChatGPT or Claude?\" I started from OpenAI's mission. I scored five user problems against it, and I chose one gap: agents finish tasks, but nobody checks if the user's real goal was met. My focus is job switchers on ChatGPT Pro. The feature I propose is Outcome Coach. It tracks applications and replies, finds patterns with honest confidence labels, and suggests one small test at a time.",
+    highlights: [
+      "RICE ranking across proposals (Outcome Coach scores 24)",
+      "Privacy & evidence guardrails with honest confidence labels",
+      "North Star metric, pilot kill criteria & phased go-to-market plan",
+    ],
+    tags: ["ChatGPT Pro", "RICE 24", "North Star & Guardrails", "GTM"],
+  },
+  {
+    title: "Smart Attendance Management System",
+    tag: "Systems & Ops Design",
+    link: "https://drive.google.com/file/d/1kgLB2KOCBSderup76iSAb2pkyufPjOYR/view?usp=sharing",
+    description:
+      "The task was to design fast and trusted attendance for 600 students in 10 classrooms, with no new hardware and a budget below ₹10,000. I compared seven methods and chose a hybrid. Students check in with a rotating QR code on their phones. Faculty mark students without phones on the classroom PC. A headcount at 8:10 checks the totals.",
+    highlights: [
+      "Arrival-rate load planning & roll-call timing experiment",
+      "Failure-mode table including offline sync during internet outages",
+      "4-week pilot MVP, pass/fail metrics & ~₹1,500 cost + 11.5 dev-weeks",
+    ],
+    tags: ["600 Students", "Hybrid QR", "Offline Sync", "~₹1,500 Budget"],
+  },
+  {
+    title: "Reducing RTO for Shopify Merchants with WhatsApp and Voice",
+    tag: "Growth & E-Commerce",
+    link: "https://drive.google.com/file/d/1o1sS-JKEk6gs6DBCGjqd216-5ISMEmOf/view?usp=sharing",
+    description:
+      "A six-month strategy to reduce Return-to-Origin (RTO) on COD orders. I split RTO into 11 root causes and matched each to a WhatsApp or voice fix. Then I ranked eight initiatives with RICE. Smart Order Confirm is first (RICE 480). It checks purchase intent, corrects addresses, and offers prepaid conversion before dispatch.",
+    highlights: [
+      "11 root causes mapped to 8 RICE-ranked WhatsApp & voice fixes",
+      "Monthly gated 6-month roadmap led by Smart Order Confirm (RICE 480)",
+      "North Star: 18% relative reduction in matured-shipment RTO rate with CX guardrails",
+    ],
+    tags: ["Shopify COD", "RICE 480", "WhatsApp & Voice AI", "18% RTO Target"],
+  },
+];
+
 /* Navbar Component */
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -471,7 +522,8 @@ const Navbar: React.FC = () => {
     { name: "Work Experience", href: "#experience" },
     { name: "Education", href: "#education" },
     { name: "My PM Insights", href: "#insights" },
-    { name: "Projects & Proof of Work", href: "#projects" },
+    { name: "Projects", href: "#projects" },
+    { name: "Case Studies", href: "#case-studies" },
   ];
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -506,15 +558,15 @@ const Navbar: React.FC = () => {
               KP<span className="text-gray-400">.</span>
             </button>
           </div>
-          <div className="hidden md:block">
-            <div className="ml-10 flex items-baseline space-x-8">
+          <div className="hidden lg:block">
+            <div className="ml-8 flex items-baseline space-x-6 xl:space-x-8">
               {navLinks.map((link) => (
                 <a
                   key={link.name}
                   id={`nav-link-${link.name.toLowerCase().replace(/\s+/g, '-')}`}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className="text-sm font-semibold text-gray-600 hover:text-black transition-colors relative group"
+                  className="text-sm font-semibold text-gray-600 hover:text-black transition-colors relative group whitespace-nowrap"
                 >
                   {link.name}
                   <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-black transition-all group-hover:w-full" />
@@ -524,13 +576,13 @@ const Navbar: React.FC = () => {
                 id="nav-cta-talk"
                 href="#contact"
                 onClick={(e) => handleNavClick(e, '#contact')}
-                className="px-6 py-2.5 bg-black text-white text-sm font-bold rounded-full hover:bg-gray-800 transition-all hover:shadow-lg active:scale-95"
+                className="px-6 py-2.5 bg-black text-white text-sm font-bold rounded-full hover:bg-gray-800 transition-all hover:shadow-lg active:scale-95 whitespace-nowrap"
               >
                 Let's Talk
               </a>
             </div>
           </div>
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <button
               id="mobile-menu-toggle-btn"
               onClick={() => setIsOpen(!isOpen)}
@@ -546,7 +598,7 @@ const Navbar: React.FC = () => {
       {isOpen && (
         <div
           id="mobile-nav-menu"
-          className="md:hidden absolute top-full left-0 w-full bg-white border-b border-gray-100 shadow-2xl animate-scale origin-top"
+          className="lg:hidden absolute top-full left-0 w-full bg-white border-b border-gray-100 shadow-2xl animate-scale origin-top"
         >
           <div className="px-4 pt-4 pb-8 space-y-2 bg-white/95 backdrop-blur-lg">
             {navLinks.map((link) => (
@@ -1369,14 +1421,14 @@ const PMInsightsSection: React.FC = () => {
   );
 };
 
-/* Projects & Proof of Work */
+/* Projects */
 const ProjectsSection: React.FC = () => {
   return (
     <section id="projects" className="py-24 bg-white scroll-mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16">
           <div>
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Projects & Proof of Work</h2>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Projects</h2>
             <p className="text-lg text-gray-600">Building products, tools, and communities outside the day job.</p>
           </div>
         </div>
@@ -1425,6 +1477,98 @@ const ProjectsSection: React.FC = () => {
                   </React.Fragment>
                 ))}
               </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* Case Studies Section */
+const CaseStudiesSection: React.FC = () => {
+  return (
+    <section id="case-studies" className="py-24 bg-[#fafafa] scroll-mt-24 border-t border-gray-100">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16">
+          <div>
+            <div className="inline-block px-3 py-1 bg-gray-100 rounded-lg mb-4">
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em]">
+                Product Teardowns &amp; Strategy Docs
+              </p>
+            </div>
+            <h2 className="text-4xl font-black text-gray-900 mb-4">
+              Case <span className="gradient-text">Studies</span>
+            </h2>
+            <p className="text-lg text-gray-600 max-w-2xl leading-relaxed">
+              Deep-dive product proposals, systems architecture, and growth roadmaps grounded in prioritization frameworks and measurable guardrails.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {CASE_STUDIES.map((study, idx) => (
+            <div
+              key={idx}
+              id={`case-study-card-${idx}`}
+              className="group p-8 bg-white border border-gray-100 rounded-3xl card-shadow flex flex-col h-full hover:-translate-y-1.5 transition-all duration-300"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <span className="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg tracking-wide">
+                  {study.tag}
+                </span>
+                <a
+                  href={study.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 bg-gray-50 rounded-xl text-gray-400 hover:text-black hover:bg-gray-100 transition-colors"
+                  aria-label={`Open ${study.title}`}
+                >
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+
+              <h3 className="text-xl font-bold text-gray-900 mb-3 leading-snug">
+                {study.title}
+              </h3>
+
+              <p className="text-sm text-gray-600 leading-relaxed mb-6 flex-grow">
+                {study.description}
+              </p>
+
+              <div className="space-y-2.5 mb-6 pt-5 border-t border-gray-100">
+                {study.highlights.map((item, hIdx) => (
+                  <div key={hIdx} className="flex items-start text-xs font-medium text-gray-800 leading-snug">
+                    <span className="w-1.5 h-1.5 rounded-full bg-black mr-2.5 mt-1.5 flex-shrink-0" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pb-5 text-[11px] font-semibold text-gray-400">
+                {study.tags.map((tag, tIdx) => (
+                  <React.Fragment key={tag}>
+                    <span>{tag}</span>
+                    {tIdx < study.tags.length - 1 && (
+                      <span className="text-gray-300" aria-hidden="true">·</span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+
+              <a
+                id={`case-study-read-btn-${idx}`}
+                href={study.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pt-4 border-t border-gray-100 flex items-center justify-between text-sm font-bold text-gray-900 group-hover:text-black transition-colors"
+              >
+                <span className="inline-flex items-center">
+                  <BookOpen className="w-4 h-4 mr-2 text-gray-500 group-hover:text-black transition-colors" />
+                  Read Case Study
+                </span>
+                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+              </a>
             </div>
           ))}
         </div>
@@ -1552,6 +1696,9 @@ export default function App() {
         </div>
         <div className="reveal-on-scroll">
           <ProjectsSection />
+        </div>
+        <div className="reveal-on-scroll">
+          <CaseStudiesSection />
         </div>
         <div className="reveal-on-scroll">
           <TestimonialsSection />

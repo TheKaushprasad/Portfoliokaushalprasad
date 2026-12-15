@@ -92,6 +92,8 @@ interface CaseStudy {
   title: string;
   tag: string;
   link: string;
+  documentUrl?: string;
+  downloadFilename?: string;
   description: string;
   highlights: string[];
   tags: string[];
@@ -501,6 +503,21 @@ const CASE_STUDIES: CaseStudy[] = [
       "North Star: 18% relative reduction in matured-shipment RTO rate with CX guardrails",
     ],
     tags: ["Shopify COD", "RICE 480", "WhatsApp & Voice AI", "18% RTO Target"],
+  },
+  {
+    title: "The NooB PM PRD",
+    tag: "Product Requirements Doc",
+    link: "https://www.thenoobpm.com",
+    documentUrl: "/assets/aistudio/The_Noob_PM__Product_Requirements_Document__v2_c401048c.0_",
+    downloadFilename: "The_Noob_PM_PRD_v2.0.txt",
+    description:
+      "A comprehensive v2.0 Product Requirements Document for The Noob PM (thenoobpm.com) — a free-first, all-in-one career platform taking aspiring PMs from zero to job offer across structured learning, AI mock interviews (Priya), career tools, portfolio briefs, and a live PM jobs board.",
+    highlights: [
+      "17 sections covering strategy, North Star metrics, 15+ features & Given/When/Then ACs",
+      "Full Cloud Firestore ERD, API inventory, eval gates (eval-v3.6) & AI cost caps",
+      "Monetization via Dodo Payments, voice/text AI routing & phased growth roadmap",
+    ],
+    tags: ["PRD v2.0", "0→1 Platform", "AI Evals", "Firestore ERD", "Monetization"],
   },
 ];
 
@@ -1492,6 +1509,143 @@ const ProjectsSection: React.FC = () => {
 
 /* Case Studies Section */
 const CaseStudiesSection: React.FC = () => {
+  const [activeDocStudy, setActiveDocStudy] = useState<CaseStudy | null>(null);
+  const [docContent, setDocContent] = useState<string>('');
+  const [docLoading, setDocLoading] = useState<boolean>(false);
+  const [docError, setDocError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveDocStudy(null);
+      }
+    };
+    if (activeDocStudy) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeDocStudy]);
+
+  const openDocumentModal = async (study: CaseStudy) => {
+    if (!study.documentUrl) return;
+    setActiveDocStudy(study);
+    setDocLoading(true);
+    setDocError(null);
+    setDocContent('');
+    try {
+      const response = await fetch(study.documentUrl);
+      if (!response.ok) {
+        throw new Error(`Unable to load document (${response.status})`);
+      }
+      const rawText = await response.text();
+      setDocContent(rawText.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'));
+    } catch (err) {
+      setDocError(err instanceof Error ? err.message : 'Unable to load document.');
+    } finally {
+      setDocLoading(false);
+    }
+  };
+
+  const renderFormattedDoc = (text: string) => {
+    const lines = text.split('\n');
+    const elements: React.ReactNode[] = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (!trimmed) {
+        i++;
+        continue;
+      }
+
+      // Detect ASCII diagram block
+      if (trimmed.startsWith('+---') || trimmed.startsWith('| ') || trimmed.startsWith('users 1 to')) {
+        const diagramLines: string[] = [];
+        while (i < lines.length && lines[i].trim() !== '' && !/^\d+\.\d+\s/.test(lines[i].trim())) {
+          diagramLines.push(lines[i]);
+          i++;
+        }
+        elements.push(
+          <pre
+            key={`pre-${i}`}
+            className="my-4 p-4 bg-gray-900 text-gray-100 rounded-2xl text-xs overflow-x-auto leading-relaxed font-mono"
+          >
+            {diagramLines.join('\n')}
+          </pre>
+        );
+        continue;
+      }
+
+      // Major numbered section heading (e.g. "1. Summary", "17. Appendix: ...")
+      if (/^\d+\.\s+[A-Z]/.test(trimmed) && trimmed.length < 100) {
+        elements.push(
+          <h4
+            key={`h4-${i}`}
+            className="text-lg font-black text-gray-900 mt-8 mb-3 pb-2 border-b border-gray-100"
+          >
+            {trimmed}
+          </h4>
+        );
+        i++;
+        continue;
+      }
+
+      // Subsection heading (e.g. "3.1 Business goals", "6.4 AI Mock Interview with Priya")
+      if (/^\d+\.\d+\s+/.test(trimmed) && trimmed.length < 100) {
+        elements.push(
+          <h5 key={`h5-${i}`} className="text-base font-bold text-gray-900 mt-6 mb-2">
+            {trimmed}
+          </h5>
+        );
+        i++;
+        continue;
+      }
+
+      // Bullet list items
+      if (trimmed.startsWith('* ')) {
+        const bullets: string[] = [];
+        while (i < lines.length && lines[i].trim().startsWith('* ')) {
+          bullets.push(lines[i].trim().slice(2));
+          i++;
+        }
+        elements.push(
+          <ul key={`ul-${i}`} className="space-y-2 my-3 pl-1">
+            {bullets.map((b, bIdx) => (
+              <li key={bIdx} className="flex items-start text-sm text-gray-700 leading-relaxed">
+                <span className="w-1.5 h-1.5 rounded-full bg-black mr-2.5 mt-2 flex-shrink-0" />
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+        );
+        continue;
+      }
+
+      // Tab-indented table cell or regular paragraph
+      if (line.startsWith('\t')) {
+        elements.push(
+          <div
+            key={`cell-${i}`}
+            className="text-xs text-gray-600 pl-4 py-1 border-l-2 border-gray-200 bg-gray-50/70"
+          >
+            {trimmed}
+          </div>
+        );
+      } else {
+        elements.push(
+          <p key={`p-${i}`} className="text-sm text-gray-700 leading-relaxed my-2">
+            {trimmed}
+          </p>
+        );
+      }
+      i++;
+    }
+
+    return elements;
+  };
+
   return (
     <section id="case-studies" className="py-24 bg-[#fafafa] scroll-mt-24 border-t border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1506,12 +1660,12 @@ const CaseStudiesSection: React.FC = () => {
               Case <span className="gradient-text">Studies</span>
             </h2>
             <p className="text-lg text-gray-600 max-w-2xl leading-relaxed">
-              Deep-dive product proposals, systems architecture, and growth roadmaps grounded in prioritization frameworks and measurable guardrails.
+              Deep-dive product proposals, PRDs, systems architecture, and growth roadmaps grounded in prioritization frameworks and measurable guardrails.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {CASE_STUDIES.map((study, idx) => (
             <div
               key={idx}
@@ -1522,15 +1676,27 @@ const CaseStudiesSection: React.FC = () => {
                 <span className="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg tracking-wide">
                   {study.tag}
                 </span>
-                <a
-                  href={study.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 bg-gray-50 rounded-xl text-gray-400 hover:text-black hover:bg-gray-100 transition-colors"
-                  aria-label={`Open ${study.title}`}
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
+                {study.documentUrl ? (
+                  <a
+                    href={study.documentUrl}
+                    download={study.downloadFilename || 'document.txt'}
+                    className="p-2 bg-gray-50 rounded-xl text-gray-400 hover:text-black hover:bg-gray-100 transition-colors"
+                    aria-label={`Download ${study.title}`}
+                    title={`Download ${study.title}`}
+                  >
+                    <Download className="w-4 h-4" />
+                  </a>
+                ) : (
+                  <a
+                    href={study.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 bg-gray-50 rounded-xl text-gray-400 hover:text-black hover:bg-gray-100 transition-colors"
+                    aria-label={`Open ${study.title}`}
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                )}
               </div>
 
               <h3 className="text-xl font-bold text-gray-900 mb-3 leading-snug">
@@ -1561,23 +1727,108 @@ const CaseStudiesSection: React.FC = () => {
                 ))}
               </div>
 
-              <a
-                id={`case-study-read-btn-${idx}`}
-                href={study.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pt-4 border-t border-gray-100 flex items-center justify-between text-sm font-bold text-gray-900 group-hover:text-black transition-colors"
-              >
-                <span className="inline-flex items-center">
-                  <BookOpen className="w-4 h-4 mr-2 text-gray-500 group-hover:text-black transition-colors" />
-                  Read Case Study
-                </span>
-                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-              </a>
+              {study.documentUrl ? (
+                <button
+                  type="button"
+                  id={`case-study-read-btn-${idx}`}
+                  onClick={() => openDocumentModal(study)}
+                  className="pt-4 border-t border-gray-100 flex items-center justify-between text-sm font-bold text-gray-900 group-hover:text-black transition-colors w-full text-left cursor-pointer"
+                >
+                  <span className="inline-flex items-center">
+                    <FileText className="w-4 h-4 mr-2 text-gray-500 group-hover:text-black transition-colors" />
+                    Read PRD Document
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </button>
+              ) : (
+                <a
+                  id={`case-study-read-btn-${idx}`}
+                  href={study.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pt-4 border-t border-gray-100 flex items-center justify-between text-sm font-bold text-gray-900 group-hover:text-black transition-colors"
+                >
+                  <span className="inline-flex items-center">
+                    <BookOpen className="w-4 h-4 mr-2 text-gray-500 group-hover:text-black transition-colors" />
+                    Read Case Study
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </a>
+              )}
             </div>
           ))}
         </div>
       </div>
+
+      {/* Interactive PRD / Document Reader Modal */}
+      {activeDocStudy && activeDocStudy.documentUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="prd-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setActiveDocStudy(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-4xl w-full h-[88vh] flex flex-col p-6 sm:p-8 shadow-2xl border border-gray-100 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gray-100">
+              <div>
+                <span className="inline-block px-2.5 py-1 bg-gray-100 text-gray-600 text-[10px] font-black uppercase tracking-widest rounded-lg mb-2">
+                  {activeDocStudy.tag}
+                </span>
+                <h3 id="prd-modal-title" className="text-xl sm:text-2xl font-black text-gray-900">
+                  {activeDocStudy.title}
+                </h3>
+              </div>
+              <div className="flex items-center gap-2 self-end sm:self-center">
+                <a
+                  href={activeDocStudy.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-800 text-xs font-bold rounded-full hover:bg-gray-200 transition-colors"
+                >
+                  Visit Live Site
+                  <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
+                </a>
+                <a
+                  href={activeDocStudy.documentUrl}
+                  download={activeDocStudy.downloadFilename || 'document.txt'}
+                  className="inline-flex items-center px-4 py-2 bg-black text-white text-xs font-bold rounded-full hover:bg-gray-800 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5 mr-1.5" />
+                  Download
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setActiveDocStudy(null)}
+                  className="p-2 text-gray-400 hover:text-black hover:bg-gray-100 rounded-full transition-colors"
+                  aria-label="Close document reader"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto mt-5 pr-2">
+              {docLoading && (
+                <div className="py-16 text-center text-sm text-gray-500 font-medium">
+                  Loading PRD document...
+                </div>
+              )}
+              {docError && (
+                <div className="p-6 bg-red-50 border border-red-100 rounded-2xl text-sm text-red-700">
+                  {docError}
+                </div>
+              )}
+              {!docLoading && !docError && docContent && (
+                <div className="pb-6">{renderFormattedDoc(docContent)}</div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
